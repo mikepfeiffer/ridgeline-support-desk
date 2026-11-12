@@ -1,0 +1,9 @@
+azure-ai-projects>=2.3,<3
+azure-identity>=1.17
+openai>=2,<3
+azure-ai-textanalytics>=5.3,<6
+azure-cognitiveservices-speech>=1.40
+azure-ai-vision-imageanalysis>=1.0,<2
+pillow>=10
+requests>=2.31
+python-dotenv>=1.0
