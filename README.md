@@ -35,46 +35,170 @@ Python scripts.
 
 ## What you need
 
-- An Azure subscription
+- An Azure subscription where you have the **Owner** role (a personal or free trial
+  subscription gives you this)
 - Python 3.10 or later
-- The [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli)
-- In Microsoft Foundry: a Foundry resource and project, with these deployed as you
-  reach each lesson:
-  - a chat model that accepts images (Lesson 6 onward)
-  - an audio model such as `gpt-audio-mini` (Lesson 13)
-  - an image generation model from the `gpt-image` series (Lesson 14)
-  - Content Understanding set up with its default models (Lessons 16 to 18)
-
-Not every region offers every model. Check the model card before you create your resource.
+- The [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), version
+  2.80.0 or later. Check with `az version`, and update with `az upgrade`.
 
 ## Setup
 
-1. Download or clone this repo, and open a terminal in its folder.
+There are five steps: get the code, create your Foundry resource, install the Python
+packages, fill in your `.env` file, and run a lesson.
 
-2. Create a virtual environment and install the packages:
+### Step 1: Get the code
+
+Download or clone this repo, and open a terminal in its folder.
+
+### Step 2: Create your Foundry resource
+
+A Foundry resource is the Azure resource that all the demos use. You can create it
+in the Foundry portal, as Lesson 6 shows, or with the Azure CLI commands below.
+
+Run these commands in a **Bash** terminal: the macOS or Linux terminal, WSL on
+Windows, or [Azure Cloud Shell](https://shell.azure.com). They don't work as
+written in Windows PowerShell.
+
+First, choose your names. The resource name must be unique across all of Azure, so
+add your initials or a few numbers to it.
+
+```bash
+RG=ridgeline-demo-rg
+RESOURCE=ridgeline-demo-abc123        # change this to something unique
+PROJECT=ridgeline-support-desk
+LOCATION=westus3
+```
+
+Then sign in and create everything:
+
+```bash
+az login
+
+# 1. A resource group to hold everything
+az group create --name $RG --location $LOCATION
+
+# 2. The Foundry resource
+az cognitiveservices account create \
+    --name $RESOURCE \
+    --resource-group $RG \
+    --kind AIServices \
+    --sku S0 \
+    --location $LOCATION \
+    --custom-domain $RESOURCE \
+    --assign-identity \
+    --allow-project-management true
+
+# 3. A project inside the resource
+az cognitiveservices account project create \
+    --name $RESOURCE \
+    --resource-group $RG \
+    --project-name $PROJECT \
+    --location $LOCATION
+
+# 4. Permission for your own account to call the models and tools
+az role assignment create \
+    --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" \
+    --assignee-object-id $(az ad signed-in-user show --query id -o tsv) \
+    --assignee-principal-type User \
+    --scope $(az cognitiveservices account show --name $RESOURCE --resource-group $RG --query id -o tsv)
+```
+
+If step 2 fails with `CustomDomainInUse`, someone else already has that name. Change
+`RESOURCE` and run step 2 again.
+
+The long ID in step 4 is the **Foundry User** role, which older pages call
+**Azure AI User**.
+
+Keep this terminal open. Step 4 below uses the same names.
+
+These commands create the resource and project only. You deploy models in the
+portal as you reach each lesson:
+
+| Lesson | What to deploy or set up |
+|---|---|
+| 6 | A chat model that accepts images |
+| 13 | An audio model, such as `gpt-audio-mini` |
+| 14 | An image generation model from the `gpt-image` series |
+| 16 | Content Understanding, with its default models |
+
+Not every region offers every model. If a model isn't available in your region,
+the portal tells you when you try to deploy it.
+
+### Step 3: Install the Python packages
+
+```
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Step 4: Fill in your `.env` file
+
+The scripts read your settings from a file named `.env`. Each person has their own,
+because it holds the details of your own Azure resource.
+
+1. Make a copy of `.env.example` and name the copy `.env`:
 
    ```
-   python -m venv .venv
-   source .venv/bin/activate        # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
+   cp .env.example .env             # Windows: copy .env.example .env
    ```
 
-3. Copy `.env.example` to a new file named `.env`, and fill in your values. The
-   comments in the file say where to find each one.
+2. Open `.env` in a text editor and replace each placeholder with your own value.
+   Don't put quotes or spaces around the values.
 
-4. Sign in to Azure:
+| Setting | What it is | Where to find it |
+|---|---|---|
+| `FOUNDRY_PROJECT_ENDPOINT` | The address of your project | Command below, or the project's Home page in the Foundry portal |
+| `FOUNDRY_RESOURCE_ENDPOINT` | The address of your resource | The project endpoint with `/api/projects/...` removed from the end |
+| `FOUNDRY_KEY` | The key for your resource | Command below |
+| `CHAT_MODEL` | Your chat deployment name | The name you chose when you deployed the model in Lesson 6 |
+| `AUDIO_MODEL` | Your audio deployment name | The name you chose in Lesson 13 |
+| `IMAGE_MODEL` | Your image deployment name | The name you chose in Lesson 14 |
+| `AGENT_NAME` | Your agent's name | The name you gave the agent in Lesson 9 |
+| `CU_COMPLETION_MODEL` | The model Content Understanding uses | The name of a model set as a default in Content Understanding setup (Lesson 16) |
 
-   ```
-   az login
-   ```
+To get the project endpoint and the key, run these in the terminal from Step 2:
 
-   Your account needs the **Azure AI User** role on the Foundry resource.
+```bash
+# FOUNDRY_PROJECT_ENDPOINT
+az cognitiveservices account project show \
+    --name $RESOURCE --resource-group $RG --project-name $PROJECT \
+    --query 'properties.endpoints."AI Foundry API"' --output tsv
 
-5. Run a lesson:
+# FOUNDRY_KEY
+az cognitiveservices account keys list \
+    --name $RESOURCE --resource-group $RG --query key1 --output tsv
+```
 
-   ```
-   python 08_chat.py
-   ```
+A finished file looks like this:
+
+```
+FOUNDRY_PROJECT_ENDPOINT=https://ridgeline-demo-abc123.services.ai.azure.com/api/projects/ridgeline-support-desk
+FOUNDRY_RESOURCE_ENDPOINT=https://ridgeline-demo-abc123.services.ai.azure.com
+FOUNDRY_KEY=0123456789abcdef0123456789abcdef
+CHAT_MODEL=my-chat-model
+AUDIO_MODEL=my-audio-model
+IMAGE_MODEL=my-image-model
+AGENT_NAME=ridgeline-returns-agent
+CU_COMPLETION_MODEL=gpt-5.2
+```
+
+You don't need every value on day one. For Lesson 8 you only need
+`FOUNDRY_PROJECT_ENDPOINT` and `CHAT_MODEL`. Fill in the others when you reach the
+lesson that uses them.
+
+**Keep your `.env` file private.** Your key lets anyone use your Azure resource at
+your cost. Git is set up to ignore the file, so it won't be uploaded if you push
+this repo. Don't paste the key into chats, emails, or screenshots.
+
+### Step 5: Run a lesson
+
+Sign in to Azure if you haven't already in this terminal, then run a script:
+
+```
+az login
+python 08_chat.py
+```
 
 ## Where the results go
 
@@ -85,7 +209,11 @@ save them in an `output` folder.
 
 These demos use pay-as-you-go Azure services, so running them costs money. The
 amounts are small for a few runs, but they are not zero. When you finish the course,
-delete the resource group that holds your Foundry resource so nothing keeps billing.
+delete the resource group so nothing keeps billing:
+
+```bash
+az group delete --name ridgeline-demo-rg --yes --no-wait
+```
 
 ## Sample data
 
