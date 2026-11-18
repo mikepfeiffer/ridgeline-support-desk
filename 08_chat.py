@@ -26,11 +26,17 @@ while True:
     if prompt.lower() == "quit":
         break
 
-    response = client.responses.create(
-        model=os.environ["CHAT_MODEL"],       # your deployment name
-        instructions=instructions,            # the system message
-        input=prompt,                         # the user message
-        previous_response_id=last_id)         # carries the conversation history
+    request = {
+        "model": os.environ["CHAT_MODEL"],    # your deployment name
+        "instructions": instructions,         # the system message
+        "input": prompt,                      # the user message
+    }
+    # After the first turn, point to the previous reply so the model
+    # sees the whole conversation.
+    if last_id is not None:
+        request["previous_response_id"] = last_id
+
+    response = client.responses.create(**request)
 
     last_id = response.id
     print("Assistant:", response.output_text)
