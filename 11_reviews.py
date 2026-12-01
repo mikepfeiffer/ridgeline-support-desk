@@ -50,7 +50,7 @@ for review in reviews:
     response = model_client.responses.create(
         model=os.environ["CHAT_MODEL"],
         instructions=instructions,
-        input=review,
+        input="Analyze this review and reply in JSON:\n" + review,
         text={"format": {"type": "json_object"}})   # ask for valid JSON back
 
     result = json.loads(response.output_text)
