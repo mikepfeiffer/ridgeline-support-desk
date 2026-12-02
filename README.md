@@ -261,6 +261,31 @@ az group delete --name ridgeline-demo-rg --yes --no-wait
 Everything in `sample-data` is fictional and was created for this course. The audio
 and images were generated with Azure Speech and Azure OpenAI image models.
 
+## Disclaimer
+
+This code is for demonstration and education only. It is written to be short and
+easy to read, not to be secure, complete, or ready for production use. Don't use it
+as-is in a real application.
+
+- **No warranty.** The code and sample data are provided "as is", without warranty
+  of any kind. The authors are not liable for any claim, damages, or other
+  liability that comes from using this repo. The [MIT license](LICENSE) has the
+  full terms.
+- **Your Azure subscription is your responsibility.** You are responsible for any
+  charges on your account, for keeping your keys private, and for deleting the
+  resources you create.
+- **You are responsible for what you do with it.** That includes any data you send
+  to the AI services, how you use what they return, and following the terms of the
+  services you use. AI models can give wrong or inappropriate answers.
+- **No guarantee of exam results.** This repo supports a training course. Working
+  through it does not guarantee that you will pass any certification exam.
+- **Not affiliated with Microsoft.** This is an independent project and is not
+  endorsed or sponsored by Microsoft. Microsoft, Azure, and Microsoft Foundry are
+  trademarks of the Microsoft group of companies.
+- **Everything here is fictional.** Ridgeline Outfitters, its customers, and its
+  suppliers are made up. Any resemblance to real companies or people is
+  coincidental.
+
 ## License
 
 [MIT](LICENSE)
