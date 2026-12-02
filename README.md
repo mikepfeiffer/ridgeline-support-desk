@@ -50,6 +50,47 @@ packages, fill in your `.env` file, and run a lesson.
 
 Download or clone this repo, and open a terminal in its folder.
 
+### Optional: let an AI coding assistant help
+
+If you use an AI coding assistant such as Claude Code or OpenAI Codex, it can walk
+you through Steps 2 to 5. This is optional. Every step below also works by hand.
+
+Open the assistant in this repo's folder and paste in this prompt:
+
+```text
+I'm a student in the AI-901 course and I want to follow along with the demos
+in this repo. Please help me get this computer set up.
+
+Start by reading README.md. Then take me through its Setup steps, one at a time:
+
+1. Check that I have Python 3.10 or later and Azure CLI 2.80.0 or later. If
+   either is missing or too old, tell me how to install it on my operating
+   system and wait until I've done it.
+2. Create the Python virtual environment and install the packages in
+   requirements.txt.
+3. Copy .env.example to .env, unless I already have a .env file.
+4. Help me sign in with "az login" and create the Foundry resource and project
+   from Step 2 of the README. Change the commands to suit my terminal, for
+   example PowerShell on Windows. Ask me for a unique resource name first.
+5. Put the project endpoint and resource endpoint into my .env file.
+
+Rules:
+- I may not have a development background. Explain each step in plain language
+  before you do it.
+- Ask me before you install anything or create anything in Azure. Azure
+  resources cost money.
+- Never show or read my key. Give me the command that prints it, and I'll paste
+  it into .env myself.
+- Don't deploy any models. I'll do that in the Foundry portal during the lessons.
+- Don't change the lesson files.
+
+When you finish, tell me what is set up, what I still need to do myself, and
+how to run the Lesson 8 script.
+```
+
+Read what the assistant plans to do before you approve each step. It works on your
+computer and in your Azure subscription.
+
 ### Step 2: Create your Foundry resource
 
 A Foundry resource is the Azure resource that all the demos use. You can create it
