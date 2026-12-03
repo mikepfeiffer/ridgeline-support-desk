@@ -66,17 +66,26 @@ damage_analyzer = {
                 "description": "Minor, moderate, or severe, with a short reason"}}}}
 
 created = requests.put(
-    f"{endpoint}/contentunderstanding/analyzers/ridgeline-damage?{api_version}",
+    f"{endpoint}/contentunderstanding/analyzers/ridgeline_damage?{api_version}",
     headers=key_header, json=damage_analyzer)
 
 if created.status_code == 409:
-    print("Analyzer ridgeline-damage already exists.")
+    print("Analyzer ridgeline_damage already exists.")
+elif not created.ok:
+    print("Could not create the analyzer. The service said:")
+    print(created.text)
+    raise SystemExit(1)
 else:
-    created.raise_for_status()
-    print("Creating analyzer ridgeline-damage...")
-    time.sleep(10)   # give the service a moment to finish creating it
+    print("Creating analyzer ridgeline_damage...")
+    # Creating takes a few seconds. Check until it is finished.
+    while True:
+        status = requests.get(created.headers["Operation-Location"], headers=key_header).json()["status"]
+        if status.lower() not in ("notstarted", "running"):
+            break
+        time.sleep(2)
+    print("Analyzer status:", status)
 
 # Step 2: analyze one file of each type.
-analyze("ridgeline-damage", "sample-data/damaged-boot.png")      # image, custom analyzer
+analyze("ridgeline_damage", "sample-data/damaged-boot.png")      # image, custom analyzer
 analyze("prebuilt-callCenter", "sample-data/support-call.wav")   # audio, prebuilt analyzer
 analyze("prebuilt-videoSearch", "sample-data/product-clip.mp4")  # video, prebuilt analyzer

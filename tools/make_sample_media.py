@@ -87,10 +87,13 @@ IMAGES = {
 }
 
 for filename, prompt in IMAGES.items():
+    path = os.path.join(OUT, filename)
+    if os.path.exists(path):              # keep an image you already added
+        print("Kept", path)
+        continue
     result = image_client.images.generate(
         model=os.environ["IMAGE_MODEL"], prompt=prompt,
         n=1, size="1024x1024", quality="medium")
-    path = os.path.join(OUT, filename)
     with open(path, "wb") as f:
         f.write(base64.b64decode(result.data[0].b64_json))
     print("Created", path)

@@ -2,7 +2,7 @@
 # It sends a document to Azure Content Understanding, waits for the result,
 # prints each field, and flags low-confidence values for a person to review.
 # Run it:                      python 18_extract.py
-# Try another analyzer/file:   python 18_extract.py ridgeline-damage sample-data/damaged-boot.png
+# Try another analyzer/file:   python 18_extract.py ridgeline_damage sample-data/damaged-boot.png
 
 import os
 import sys
